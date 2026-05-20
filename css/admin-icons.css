@@ -1,0 +1,69 @@
+/**
+ * Restore icon fonts (PublicBlog.css sets * { font-family: Helvetica !important })
+ */
+.bi::before,
+[class^="bi-"]::before,
+[class*=" bi-"]::before {
+  font-family: bootstrap-icons !important;
+}
+
+.bi {
+  font-family: bootstrap-icons !important;
+  font-style: normal;
+  font-weight: normal !important;
+  display: inline-block;
+  vertical-align: -.125em;
+}
+.fa,
+.fas,
+.far,
+.fab,
+.fa-solid,
+.fa-regular,
+.fa-brands,
+[class^="fa-"],
+[class*=" fa-"] {
+  font-family: "Font Awesome 6 Free", "FontAwesome" !important;
+  font-style: normal !important;
+  font-variant: normal !important;
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+  display: inline-block;
+  line-height: 1;
+}
+
+.fa-solid,
+.fas,
+[class^="fa-solid"],
+.fa.fa-solid {
+  font-weight: 900 !important;
+}
+
+.fa-regular,
+.far {
+  font-weight: 400 !important;
+}
+
+.fa-brands,
+.fab {
+  font-family: "Font Awesome 6 Brands" !important;
+  font-weight: 400 !important;
+}
+
+.aside_inner_section a .fa,
+.aside_inner_section a .bi {
+  width: 20px;
+  margin-right: 8px;
+  text-align: center;
+  font-family: bootstrap-icons !important;
+  font-size: 1.1rem;
+  vertical-align: middle;
+}
+
+.admin-action-btn .fa,
+.admin-action-btn .bi {
+  font-family: bootstrap-icons !important;
+  font-size: 15px !important;
+  color: inherit;
+  vertical-align: middle;
+}

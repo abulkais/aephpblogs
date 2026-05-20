@@ -1,0 +1,28 @@
+RewriteEngine On
+# Change this if the app is not under /sisgainae/blogs/ (e.g. production: /blogs/)
+RewriteBase /aeblogs/
+
+# Allow existing files and directories
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# API
+RewriteRule ^api/?(.*)$ api/index.php [L,QSA]
+
+# Sitemap
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# Admin
+RewriteRule ^blogs-admin/?$ admin/login.php [L,QSA]
+RewriteRule ^admin/?$ admin/index.php [L]
+RewriteRule ^admin/(.*)$ admin/index.php?route=$1 [L,QSA]
+
+# Redirect old double path /blogs/blogs/slug → /blogs/slug
+RewriteRule ^blogs/([^/]+)/?$ $1 [R=301,L]
+
+# Public routes (no double /blogs/blogs/)
+RewriteRule ^category/([^/]+)/?$ pages/category.php?slug=$1 [L,QSA]
+RewriteRule ^blogs/?$ pages/blog-list.php [L,QSA]
+RewriteRule ^([^/]+)/?$ pages/blog-single.php?slug=$1 [L,QSA]
+RewriteRule ^$ pages/blog-list.php [L]

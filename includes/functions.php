@@ -1,0 +1,292 @@
+<?php
+/**
+ * Shared helper functions
+ */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../config/config.php';
+
+function e(?string $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+function strip_html_tags(string $html): string
+{
+    return trim(strip_tags($html));
+}
+
+function format_blog_date(?string $dateString, string $format = 'd MMM yyyy'): string
+{
+    if (!$dateString) {
+        return 'Date unavailable';
+    }
+    $ts = strtotime($dateString);
+    if ($ts === false) {
+        return 'Invalid date';
+    }
+    // Match date-fns style for common format
+    if ($format === 'd MMM yyyy') {
+        return date('j M Y', $ts);
+    }
+    if ($format === 'd MMM yyyy / h:i a') {
+        return date('j M Y / g:i a', $ts);
+    }
+    return date($format, $ts);
+}
+
+function generate_slug(string $title): string
+{
+    $slug = strtolower($title);
+    $slug = preg_replace('/[^a-z0-9]+/', '-', $slug);
+    return trim($slug, '-');
+}
+
+function json_response(mixed $data, int $code = 200): never
+{
+    http_response_code($code);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+function text_response(string $message, int $code = 200): never
+{
+    http_response_code($code);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo $message;
+    exit;
+}
+
+/** Normalize MongoDB date to ISO string for API */
+function normalize_date(mixed $value): ?string
+{
+    if ($value === null) {
+        return null;
+    }
+    if ($value instanceof MongoDB\BSON\UTCDateTime) {
+        return $value->toDateTime()->format('Y-m-d\TH:i:s.v\Z');
+    }
+    if ($value instanceof DateTimeInterface) {
+        return $value->format('Y-m-d\TH:i:s.v\Z');
+    }
+    return (string) $value;
+}
+
+/** Next numeric id for a collection (MySQL-compatible `id` field) */
+function next_id(string $collection): int
+{
+    require_once __DIR__ . '/../config/database.php';
+    $last = db()->selectCollection($collection)->findOne(
+        [],
+        ['sort' => ['id' => -1], 'projection' => ['id' => 1]]
+    );
+    return (int) (($last['id'] ?? 0) + 1);
+}
+
+/** Map MongoDB post document to API/front-end shape (matches React + old MySQL API) */
+function map_blog_document(array $doc): array
+{
+    $categoryId = $doc['category_id'] ?? null;
+    if (is_numeric($categoryId)) {
+        $categoryId = (int) $categoryId;
+    }
+
+    $faqs = $doc['faqs'] ?? null;
+    if (is_array($faqs)) {
+        $faqs = json_encode($faqs, JSON_UNESCAPED_UNICODE);
+    }
+
+    return [
+        'id' => (int) ($doc['id'] ?? 0),
+        'title' => $doc['title'] ?? '',
+        'slug' => $doc['slug'] ?? ($doc['url'] ?? ''),
+        'url' => $doc['url'] ?? ($doc['slug'] ?? ''),
+        'keywords' => $doc['keywords'] ?? '',
+        'description' => $doc['description'] ?? '',
+        'content' => $doc['content'] ?? '',
+        'banner_image' => $doc['banner_image'] ?? '',
+        'authorImg' => $doc['authorImg'] ?? '',
+        'authorName' => $doc['authorName'] ?? '',
+        'category_id' => $categoryId,
+        'status' => $doc['status'] ?? 'enabled',
+        'createdDate' => normalize_date($doc['createdDate'] ?? $doc['created_at'] ?? null),
+        'faqs' => $faqs,
+    ];
+}
+
+function map_category_document(array $doc): array
+{
+    return [
+        'id' => (int) ($doc['id'] ?? 0),
+        'name' => $doc['name'] ?? '',
+        'slug' => $doc['slug'] ?? generate_slug($doc['name'] ?? ''),
+        'createdDate' => normalize_date($doc['created_at'] ?? null),
+    ];
+}
+
+function map_body_image_document(array $doc): array
+{
+    return [
+        'id' => (int) ($doc['id'] ?? 0),
+        'image_path' => $doc['image_path'] ?? '',
+        'created_at' => normalize_date($doc['created_at'] ?? null),
+    ];
+}
+
+function upload_url(string $path): string
+{
+    return media_url($path);
+}
+
+/** URL-encode each path segment (handles spaces in filenames). */
+function encode_url_path(string $path): string
+{
+    $parts = array_filter(explode('/', trim($path, '/')), static fn (string $p): bool => $p !== '');
+    if ($parts === []) {
+        return '';
+    }
+    return '/' . implode('/', array_map('rawurlencode', $parts));
+}
+
+/**
+ * Banner / author / upload paths: local file if present, else legacy CDN (blogbackend).
+ */
+function media_url(string $path): string
+{
+    if ($path === '') {
+        return '';
+    }
+    if (preg_match('#^https?://#i', $path)) {
+        return $path;
+    }
+    $rel = encode_url_path($path);
+    $localFile = APP_ROOT . str_replace('/', DIRECTORY_SEPARATOR, $rel);
+    if (is_file($localFile)) {
+        return BASE_URL . $rel;
+    }
+    $mediaBase = getenv('MEDIA_BASE_URL') ?: 'https://blogbackend.sisgain.com';
+    return rtrim($mediaBase, '/') . $rel;
+}
+
+/** Public post URL within this PHP app (e.g. /sisgainae/blogs/my-slug). */
+function app_blog_url(string $slug): string
+{
+    return BASE_PATH . encode_url_path($slug);
+}
+
+/** Category archive URL (e.g. /sisgainae/blogs/category/my-cat). */
+function app_category_url(string $slug): string
+{
+    return BASE_PATH . '/category' . encode_url_path($slug);
+}
+
+function public_blog_url(string $slug): string
+{
+    return SITE_PUBLIC_URL . BLOG_PUBLIC_PATH . encode_url_path($slug);
+}
+
+function csrf_token(): string
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+    if (empty($_SESSION[CSRF_KEY])) {
+        $_SESSION[CSRF_KEY] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION[CSRF_KEY];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="_csrf" value="' . e(csrf_token()) . '">';
+}
+
+function verify_csrf(?string $token): bool
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+    return is_string($token) && isset($_SESSION[CSRF_KEY]) && hash_equals($_SESSION[CSRF_KEY], $token);
+}
+
+function sanitize_string(?string $value): string
+{
+    return trim(strip_tags((string) $value));
+}
+
+function require_admin(): void
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_name(SESSION_NAME);
+        session_start();
+    }
+    if (empty($_SESSION['admin_logged_in'])) {
+        header('Location: ' . BASE_PATH . '/blogs-admin');
+        exit;
+    }
+}
+
+function is_admin_logged_in(): bool
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_name(SESSION_NAME);
+        session_start();
+    }
+    return !empty($_SESSION['admin_logged_in']);
+}
+
+function process_content_headings(string $html): array
+{
+    $dom = new DOMDocument();
+    libxml_use_internal_errors(true);
+    $dom->loadHTML('<?xml encoding="utf-8" ?>' . $html, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+    libxml_clear_errors();
+
+    $headings = [];
+    foreach (['h2', 'h3', 'h4'] as $tag) {
+        $nodes = $dom->getElementsByTagName($tag);
+        $index = 0;
+        foreach ($nodes as $el) {
+            $text = trim($el->textContent);
+            $id = $tag . '-' . $index . '-' . preg_replace('/\s+/', '-', strtolower($text));
+            $el->setAttribute('id', $id);
+            $headings[] = ['id' => $id, 'text' => $text, 'level' => $tag];
+            $index++;
+        }
+    }
+
+    $body = $dom->saveHTML();
+    $body = preg_replace('/^<\?xml encoding="utf-8" \?>/', '', $body) ?? $body;
+
+    return ['content' => $body, 'headings' => $headings];
+}
+
+function validate_webp_upload(array $file, string $fieldName = 'file'): ?string
+{
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+        return "Upload failed for {$fieldName}.";
+    }
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mime = finfo_file($finfo, $file['tmp_name']);
+    finfo_close($finfo);
+    if ($mime !== 'image/webp') {
+        return 'Please upload a valid Webp image.';
+    }
+    return null;
+}
+
+function save_upload(array $file, string $subdir, string $urlPrefix): string
+{
+    $dir = APP_ROOT . '/' . trim($subdir, '/');
+    if (!is_dir($dir)) {
+        mkdir($dir, 0755, true);
+    }
+    $name = bin2hex(random_bytes(8)) . '_' . time() . '.webp';
+    $dest = $dir . '/' . $name;
+    if (!move_uploaded_file($file['tmp_name'], $dest)) {
+        throw new RuntimeException('Failed to save uploaded file.');
+    }
+    return rtrim($urlPrefix, '/') . '/' . $name;
+}

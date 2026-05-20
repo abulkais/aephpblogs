@@ -1,0 +1,291 @@
+/* footer */
+
+/*  */
+.footer_1st {
+    background: radial-gradient(22.19% 95.72% at 77.81% 50%, #102338 0%, #161E29 100%);
+    padding: 4rem 0 2rem 0;
+}
+
+.footer_1st img {
+    width: 180px;
+    height: auto;
+    margin-bottom: 1rem;
+}
+
+.footer_1st p {
+    margin-bottom: 0;
+}
+
+.footer_1st p {
+    color: #fff;
+}
+
+.flag_loc h6 {
+    color: #fff;
+    font-size: 1.3rem;
+    font-weight: 500;
+}
+
+.flag_loc p {
+    margin-bottom: 0;
+}
+
+
+.flag_loc img {
+    height: 100px;
+    width: 100%;
+    max-width: 150px;
+    width: 100%;
+}
+
+.footer_2nd li {
+    display: flex;
+
+}
+
+.footer_2nd li span {
+    height: 30px;
+    width: 35px;
+    margin-right: 5px;
+    background: #16417dbd;
+    color: #ffffff;
+    padding: 5px 10px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 5px;
+    box-shadow: 0px 20px 50px 0px rgb(0 0 0 / 20%);
+}
+
+.footer_2nd li span img {
+    width: 17px;
+    height: auto;
+}
+
+.footer_2nd li span i {
+    text-align: center;
+    font-size: 1.1rem !important;
+}
+
+.footer_2nd li p {
+    color: #fff;
+}
+
+
+.foot_social_network {
+    margin-top: 1rem;
+}
+
+.foot_social_network a {
+    text-decoration: none;
+}
+
+.foot_social_network a img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
+
+.foot_social_network a:not(:last-child) {
+    margin-right: 7px;
+}
+
+.foot_btm_uper {
+    padding: 1rem 0;
+    margin-bottom: 2.3rem;
+    border-bottom: 1px solid #fff;
+}
+
+/* footer section start */
+.footer_2nd {
+    background-color: #11171e;
+    padding: 2rem 0 1rem 0;
+}
+
+.footer_2nd h6 {
+    color: #fff;
+    font-size: 1.3rem;
+}
+
+.footer-sep {
+    width: 100%;
+    max-width: 60px;
+    margin: 15px 0 24px;
+    border-bottom: 1px solid #fff;
+    display: block;
+}
+
+
+.footer_2nd ul {
+    list-style-type: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.footer_2nd ul li a {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: normal;
+}
+
+.footer_2nd ul li a:hover {
+    color: orange;
+    text-decoration: none;
+}
+
+
+
+.footer_2nd ul li a i {
+    color: #fff;
+    font-size: 1.3rem;
+}
+
+.text-end {
+    float: right;
+}
+
+/*  */
+
+.modalbg {
+    background: transparent linear-gradient(270deg, #33b4ff 0%, #00649e 100%) 0% 0% no-repeat padding-box;
+    width: 100%;
+    height: 100%;
+    padding: 2rem 1.5rem
+}
+
+.modalbg h4 {
+    color: #fff;
+    font-weight: 600;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.modalbg p {
+    color: #fff;
+    margin-bottom: 2rem;
+    text-align: start;
+    font-size: 14px;
+}
+
+
+
+#form_modal .close_common {
+    background: #016dee;
+    color: #fff;
+    padding: 10px !important;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+    border: 0;
+    margin-top: 0;
+    opacity: 1;
+}
+
+
+#form_modal .modal-header {
+    border: none !important;
+    padding: 0px !important;
+    top: -8px;
+    right: -9px;
+    position: absolute;
+}
+
+
+.modal_form2 {
+    padding: 2rem 1.5rem;
+}
+
+
+.modal_form2 .form-group input,
+.modal_form2 .form-group select {
+    border-radius: 30px;
+    height: 50px;
+    background: #f4f3f8;
+    box-shadow: none !important;
+    border: none;
+}
+
+.modal_form2 .form-group textarea {
+    border-radius: 30px;
+    background: #f4f3f8;
+    box-shadow: none !important;
+    border: none;
+    height: auto;
+}
+
+.modal_form2 button {
+    color: #fff;
+    background-color: #0a78be;
+    padding: 10px 1rem;
+    border-radius: 30px;
+    width: 100%;
+    border: none;
+}
+
+
+
+.form_modal .close_common {
+    background: #016dee;
+    font-size: 1rem;
+    color: #fff;
+    padding: 10px !important;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+    border: 0;
+    /* margin-top: 0;    */
+    opacity: 1;
+}
+
+
+.form_modal .modal-header {
+    border: none !important;
+    padding: 0px !important;
+    top: 0;
+    right: 0;
+    position: absolute;
+}
+
+.modal-body {
+    padding: 0 !important;
+}
+
+.carousel-inner img {
+    width: auto;
+    margin: 0 auto;
+    display: block;
+    height: 350px;
+}
+.modal {
+    backdrop-filter: blur(5px);
+}
+.form_modal{
+    background-color: #7a7575c6;
+}
+@media only screen and (max-width: 500px) {
+    .modalbg {
+        display: none !important;
+    }
+
+    .footer_1st {
+
+        padding: 2rem 0 2rem 0;
+    }
+
+    .text-end {
+        margin-top: 1rem;
+        text-align: center;
+        float: unset;
+    }
+    .modal_form2{
+        padding: 1rem 0;
+    }
+}
