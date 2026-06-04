@@ -12,6 +12,25 @@ function e(?string $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
+/** Rewrite relative assets/ paths for blog pages (included from site root). */
+function rewrite_site_asset_paths(string $html): string
+{
+    if ($html === '') {
+        return '';
+    }
+    $base = rtrim(SITE_PUBLIC_URL, '/') . '/';
+    $pairs = [
+        'src="assets/' => 'src="' . $base . 'assets/',
+        "src='assets/" => "src='" . $base . 'assets/',
+        'href="assets/' => 'href="' . $base . 'assets/',
+        "href='assets/" => "href='" . $base . 'assets/',
+        'data-src="assets/' => 'data-src="' . $base . 'assets/',
+        "data-src='assets/" => "data-src='" . $base . 'assets/',
+        'action="webMailer"' => 'action="' . e(BASE_PATH) . '/webMailer.php"',
+    ];
+    return str_replace(array_keys($pairs), array_values($pairs), $html);
+}
+
 function strip_html_tags(string $html): string
 {
     return trim(strip_tags($html));
@@ -59,19 +78,36 @@ function text_response(string $message, int $code = 200): never
     exit;
 }
 
-/** Normalize MongoDB date to ISO string for API */
+/**
+ * Normalize date values to ISO-8601 string for API.
+ *
+ * MySQL returns strings like `YYYY-MM-DD HH:MM:SS` (or `YYYY-MM-DDTHH:MM:SSZ`),
+ * so we convert them into the format React expects.
+ */
 function normalize_date(mixed $value): ?string
 {
     if ($value === null) {
         return null;
     }
-    if ($value instanceof MongoDB\BSON\UTCDateTime) {
-        return $value->toDateTime()->format('Y-m-d\TH:i:s.v\Z');
-    }
+
     if ($value instanceof DateTimeInterface) {
-        return $value->format('Y-m-d\TH:i:s.v\Z');
+        // Force UTC formatting with `Z`.
+        $dt = DateTimeImmutable::createFromInterface($value)->setTimezone(new DateTimeZone('UTC'));
+        return $dt->format('Y-m-d\TH:i:s.v\Z');
     }
-    return (string) $value;
+
+    $s = trim((string) $value);
+    if ($s === '') {
+        return null;
+    }
+
+    try {
+        $dt = new DateTimeImmutable($s, new DateTimeZone('UTC'));
+        return $dt->format('Y-m-d\TH:i:s.v\Z');
+    } catch (Throwable) {
+        // Fallback: return original string.
+        return $s;
+    }
 }
 
 /** Next numeric id for a collection (MySQL-compatible `id` field) */
@@ -85,7 +121,92 @@ function next_id(string $collection): int
     return (int) (($last['id'] ?? 0) + 1);
 }
 
-/** Map MongoDB post document to API/front-end shape (matches React + old MySQL API) */
+function map_category_document(array $doc): array
+{
+    return [
+        'id' => (int) ($doc['id'] ?? 0),
+        'name' => $doc['name'] ?? '',
+        'slug' => $doc['slug'] ?? generate_slug($doc['name'] ?? ''),
+        'createdDate' => normalize_date($doc['created_at'] ?? null),
+    ];
+}
+
+function map_author_document(array $doc): array
+{
+    return [
+        'id' => (int) ($doc['id'] ?? 0),
+        'name' => $doc['name'] ?? '',
+        'slug' => $doc['slug'] ?? '',
+        'short_description' => $doc['short_description'] ?? '',
+        'long_description' => $doc['long_description'] ?? '',
+        'linkedin_url' => $doc['linkedin_url'] ?? '',
+        'profile_image' => $doc['profile_image'] ?? '',
+        'meta_title' => $doc['meta_title'] ?? '',
+        'meta_description' => $doc['meta_description'] ?? '',
+        'og_image' => $doc['og_image'] ?? '',
+        'schema_markup' => $doc['schema_markup'] ?? '',
+        'createdDate' => normalize_date($doc['created_at'] ?? null),
+    ];
+}
+
+/** Attach author fields to a post array (from author_id join or legacy columns). */
+function enrich_post_with_author(array $post): array
+{
+    $authorId = isset($post['author_id']) && $post['author_id'] !== '' && $post['author_id'] !== null
+        ? (int) $post['author_id']
+        : 0;
+
+    if ($authorId > 0) {
+        $author = db()->selectCollection(COL_AUTHORS)->findOne(['id' => $authorId]);
+        if ($author) {
+            $a = map_author_document((array) $author);
+            $post['author_id'] = $authorId;
+            $post['author_slug'] = $a['slug'];
+            if (trim((string) ($post['authorName'] ?? '')) === '') {
+                $post['authorName'] = $a['name'];
+            }
+            if (trim((string) ($post['authorImg'] ?? '')) === '') {
+                $post['authorImg'] = $a['profile_image'] ?? '';
+            }
+            if (trim((string) ($post['author_short_description'] ?? '')) === '') {
+                $post['author_short_description'] = $a['short_description'];
+            }
+            if (trim((string) ($post['author_long_description'] ?? '')) === '') {
+                $post['author_long_description'] = $a['long_description'];
+            }
+            if (trim((string) ($post['author_linkedin_url'] ?? '')) === '') {
+                $post['author_linkedin_url'] = $a['linkedin_url'];
+            }
+        }
+    } elseif (trim((string) ($post['authorName'] ?? '')) !== '') {
+        $byName = db()->selectCollection(COL_AUTHORS)->findOne([
+            'name' => ['$regex' => '^' . preg_quote(trim($post['authorName']), '/') . '$', '$options' => 'i'],
+        ]);
+        if ($byName) {
+            $a = map_author_document((array) $byName);
+            $post['author_slug'] = $a['slug'];
+            if (trim((string) ($post['author_short_description'] ?? '')) === '') {
+                $post['author_short_description'] = $a['short_description'];
+            }
+            if (trim((string) ($post['author_long_description'] ?? '')) === '') {
+                $post['author_long_description'] = $a['long_description'];
+            }
+            if (trim((string) ($post['author_linkedin_url'] ?? '')) === '') {
+                $post['author_linkedin_url'] = $a['linkedin_url'];
+            }
+            if (trim((string) ($post['authorImg'] ?? '')) === '') {
+                $post['authorImg'] = $a['profile_image'] ?? '';
+            }
+        }
+    }
+
+    if (empty($post['authorName'])) {
+        $post['authorName'] = $post['authorName'] ?? 'Author';
+    }
+
+    return $post;
+}
+
 function map_blog_document(array $doc): array
 {
     $categoryId = $doc['category_id'] ?? null;
@@ -98,7 +219,7 @@ function map_blog_document(array $doc): array
         $faqs = json_encode($faqs, JSON_UNESCAPED_UNICODE);
     }
 
-    return [
+    $post = [
         'id' => (int) ($doc['id'] ?? 0),
         'title' => $doc['title'] ?? '',
         'slug' => $doc['slug'] ?? ($doc['url'] ?? ''),
@@ -109,21 +230,19 @@ function map_blog_document(array $doc): array
         'banner_image' => $doc['banner_image'] ?? '',
         'authorImg' => $doc['authorImg'] ?? '',
         'authorName' => $doc['authorName'] ?? '',
+        'author_id' => isset($doc['author_id']) && $doc['author_id'] !== '' && $doc['author_id'] !== null
+            ? (int) $doc['author_id']
+            : null,
+        'author_short_description' => $doc['author_short_description'] ?? null,
+        'author_long_description' => $doc['author_long_description'] ?? null,
+        'author_linkedin_url' => $doc['author_linkedin_url'] ?? null,
         'category_id' => $categoryId,
         'status' => $doc['status'] ?? 'enabled',
         'createdDate' => normalize_date($doc['createdDate'] ?? $doc['created_at'] ?? null),
         'faqs' => $faqs,
     ];
-}
 
-function map_category_document(array $doc): array
-{
-    return [
-        'id' => (int) ($doc['id'] ?? 0),
-        'name' => $doc['name'] ?? '',
-        'slug' => $doc['slug'] ?? generate_slug($doc['name'] ?? ''),
-        'createdDate' => normalize_date($doc['created_at'] ?? null),
-    ];
+    return enrich_post_with_author($post);
 }
 
 function map_body_image_document(array $doc): array
@@ -180,6 +299,29 @@ function app_blog_url(string $slug): string
 function app_category_url(string $slug): string
 {
     return BASE_PATH . '/category' . encode_url_path($slug);
+}
+
+/** Author profile URL (e.g. /blogs/author/john-doe). */
+function app_author_url(string $slug): string
+{
+    return BASE_PATH . '/author/' . rawurlencode($slug);
+}
+
+/** All authors directory (e.g. /blogs/author). */
+function app_authors_list_url(): string
+{
+    return BASE_PATH . '/author';
+}
+
+/** Excerpt for cards (meta description or stripped content). */
+function post_card_excerpt(array $post, int $maxLen = 140): string
+{
+    $desc = trim((string) ($post['description'] ?? ''));
+    if ($desc !== '') {
+        return mb_strlen($desc) > $maxLen ? mb_substr($desc, 0, $maxLen) . '…' : $desc;
+    }
+    $text = strip_html_tags((string) ($post['content'] ?? ''));
+    return mb_strlen($text) > $maxLen ? mb_substr($text, 0, $maxLen) . '…' : $text;
 }
 
 function public_blog_url(string $slug): string
@@ -261,6 +403,14 @@ function process_content_headings(string $html): array
     $body = preg_replace('/^<\?xml encoding="utf-8" \?>/', '', $body) ?? $body;
 
     return ['content' => $body, 'headings' => $headings];
+}
+
+/** True when the request includes a successfully uploaded file field. */
+function has_uploaded_file(array $file): bool
+{
+    return ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK
+        && !empty($file['tmp_name'])
+        && is_uploaded_file($file['tmp_name']);
 }
 
 function validate_webp_upload(array $file, string $fieldName = 'file'): ?string

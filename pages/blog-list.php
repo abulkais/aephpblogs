@@ -17,12 +17,33 @@ foreach ($postsCol->find(['status' => 'enabled'], ['sort' => ['createdDate' => -
 $visibleCount = 4;
 $displayedPosts = array_slice($allPosts, 0, $visibleCount);
 
-$extraHead = '<meta name="author" content="SISGAIN" />
-<meta property="og:title" content="' . e($pageTitle) . '" />
-<meta property="og:type" content="blogs" />
-<meta property="og:description" content="' . e($pageDescription) . '" />
-<meta property="og:url" content="' . e($canonical) . '" />
-<meta property="og:image" content="https://sisgain.ae/blogs/blog_og_image.webp" />';
+$extraHead = '
+<meta name="title" content="SISGAIN Blog | Technology, AI & Digital Insights" >
+<meta name="description" content="Get actionable insights on AI, app development, IT Solutions, digital transformation, and business innovation.">
+<meta name="author" content="SISGAIN">
+<meta property="og:title" content="SISGAIN Blog | Technology, AI & Digital Insights">
+<meta property="og:type" content="blogs" >
+<meta property="og:description"  content="Get actionable insights on AI, app development, IT Solutions, digital transformation, and business innovation.">
+<meta property="og:url" content="' . e($canonical) . '/" >
+<meta property="og:image" content="https://sisgain.ae/blogs/sisgain-blogs.webp">';
+
+
+$extraHead .= '
+<meta name="description" content="Get actionable insights on AI, app development, IT Solutions, digital transformation, and business innovation.">
+<meta name="robots" content="index,follow" >
+<meta name="theme-color" content="#ffffff" >
+
+<link rel="canonical" href="https://sisgain.ae/blogs/">
+
+<meta property="og:site_name" content="SISGAIN" >
+<meta property="og:image:alt" content="SISGAIN Blog">
+
+<meta name="twitter:card" content="summary_large_image" >
+<meta name="twitter:title" content="SISGAIN Blog | Technology, AI & Digital Insights" >
+<meta name="twitter:description"  content="Get actionable insights on AI, app development, IT Solutions, digital transformation, and business innovation." >
+<meta name="twitter:image" content="https://sisgain.ae/blogs/sisgain-blogs.webp" >
+<meta name="twitter:image:alt" content="SISGAIN Blog" >
+';
 
 require __DIR__ . '/../includes/header.php';
 require __DIR__ . '/../includes/navbar.php';
@@ -121,6 +142,15 @@ window.BASE_PATH = <?= json_encode(BASE_PATH) ?>;
 </script>
 
 <script src="<?= e(BASE_PATH) ?>/js/blog-list.js"></script>
+
+<script>
+if (
+    window.location.hash === '#/admin/bodyimage' ||
+    window.location.href.includes('#/admin/bodyimage')
+) {
+    window.location.replace('https://sisgain.ae/404');
+}
+</script>
 <?php
 require __DIR__ . '/../includes/footer.php';
 require __DIR__ . '/../includes/layout-end.php';

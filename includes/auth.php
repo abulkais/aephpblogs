@@ -17,7 +17,28 @@ function admin_login(string $email, string $password): bool
         return false;
     }
 
-    if (!password_verify($password, (string) $user['password'])) {
+    $storedPassword = (string) $user['password'];
+    $isValid = password_verify($password, $storedPassword);
+
+    // Backward compatibility: allow legacy plain-text passwords from old dumps.
+    if (!$isValid && $storedPassword !== '') {
+        $isLegacyPlain = (password_get_info($storedPassword)['algo'] ?? null) === null
+            || (password_get_info($storedPassword)['algo'] ?? 0) === 0;
+        if ($isLegacyPlain && hash_equals($storedPassword, $password)) {
+            $isValid = true;
+            // Upgrade to bcrypt hash after successful legacy login.
+            try {
+                db()->selectCollection(COL_USERS)->updateOne(
+                    ['id' => (int) ($user['id'] ?? 0)],
+                    ['$set' => ['password' => password_hash($password, PASSWORD_DEFAULT)]]
+                );
+            } catch (Throwable) {
+                // Do not block login if background upgrade fails.
+            }
+        }
+    }
+
+    if (!$isValid) {
         return false;
     }
 

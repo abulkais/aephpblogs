@@ -62,7 +62,9 @@ $showPosModal = ((int) ($post['category_id'] ?? 0)) === 32;
 
 require __DIR__ . '/../includes/header.php';
 require __DIR__ . '/../includes/navbar.php';
+
 ?>
+
 <section class="blog_banner publicblogBanner">
     <div class="container">
         <div class="row align-items-center">
@@ -73,9 +75,18 @@ require __DIR__ . '/../includes/navbar.php';
                     <a class="ml-2 mr-2" href="<?= e(BASE_PATH) ?>/">Blogs</a> /
                     <a class="ml-2" href="<?= e(app_blog_url($post['url'] ?: $post['slug'])) ?>"><?= e($post['title']) ?></a>
                 </p>
-                <p style="color:#fff;display:flex;gap:10px;flex-wrap:wrap">
+                <?php
+                $bannerAuthorSlug = $post['author_slug'] ?? '';
+                $bannerAuthorUrl = $bannerAuthorSlug !== '' ? app_author_url($bannerAuthorSlug) : '';
+                ?>
+                <p style="color:#fff;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
                     <span style="display:flex;align-items:center;gap:4px">
-                        <span class="material-icons blog-meta-icon">person</span><?= e($post['authorName']) ?>
+                        <span class="material-icons blog-meta-icon">person</span>
+                        <?php if ($bannerAuthorUrl): ?>
+                        <a href="<?= e($bannerAuthorUrl) ?>" class="blog-banner-author-link"><?= e($post['authorName']) ?></a>
+                        <?php else: ?>
+                        <?= e($post['authorName']) ?>
+                        <?php endif; ?>
                     </span> •
                     <span style="display:flex;align-items:center;gap:4px">
                         <span class="material-icons blog-meta-icon">event</span><?= e(format_blog_date($post['createdDate'])) ?>
@@ -118,26 +129,18 @@ require __DIR__ . '/../includes/navbar.php';
                         <?php endforeach; ?>
                     </div>
                 </div>
-                <div class="author-box">
-                    <div class="author-box_inner">
-                        <img src="<?= e(media_url($post['authorImg'])) ?>" alt="author" class="author-image" onerror="this.style.display='none'" />
-                        <div class="author-info">
-                            <h6><?= e($post['authorName']) ?></h6>
-                            <p class="publish-date"><?= e(format_blog_date($post['createdDate'], 'd M Y')) ?></p>
-                        </div>
-                    </div>
-                    <div>
+                <?php require __DIR__ . '/../includes/partials/author-card-blog.php'; ?>
+                <div class="author-post-nav">
                         <?php if ($prevPost): ?>
-                        <a href="<?= e(app_blog_url($prevPost['slug'])) ?>" class="btn pr-2 pl-2" style="background:#0a78be;color:#fff;text-decoration:none">‹ Prev</a>
+                        <a href="<?= e(app_blog_url($prevPost['slug'])) ?>" class="btn-nav">‹ Prev</a>
                         <?php else: ?>
-                        <button class="btn" style="background:#ccc;cursor:not-allowed;opacity:.5;color:#fff" disabled>‹ Prev</button>
+                        <span class="btn-nav btn-nav--disabled">‹ Prev</span>
                         <?php endif; ?>
                         <?php if ($nextPost): ?>
-                        <a href="<?= e(app_blog_url($nextPost['slug'])) ?>" class="btn px-2" style="background:#0a78be;color:#fff;text-decoration:none">Next ›</a>
+                        <a href="<?= e(app_blog_url($nextPost['slug'])) ?>" class="btn-nav">Next ›</a>
                         <?php else: ?>
-                        <button class="btn px-2" style="background:#ccc;cursor:not-allowed;opacity:.5;color:#fff" disabled>Next ›</button>
+                        <span class="btn-nav btn-nav--disabled">Next ›</span>
                         <?php endif; ?>
-                    </div>
                 </div>
             </div>
         </div>

@@ -414,7 +414,7 @@ aside {
   margin-right: 7px;
 }
 
-.publicBlog img {
+.publicBlog img:not(.author-profile-photo):not(.author-page-banner__photo):not(.admin-authors-thumb) {
   width: 100%;
   height: auto;
 }
@@ -1241,7 +1241,7 @@ aside {
     flex-wrap: wrap;
   }
 
-  .publicBlog img {
+  .publicBlog img:not(.author-profile-photo):not(.author-page-banner__photo) {
     width: 100% !important;
     height: auto !important;
   }

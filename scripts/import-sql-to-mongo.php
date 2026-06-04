@@ -1,11 +1,12 @@
 <?php
 /**
- * Import ae_blog_db.sql → MongoDB Atlas (aeblogs)
+ * Import ae_blog_db.sql into MySQL (ae_blog_db)
  * Same table names & column names as MySQL.
  *
  * Usage:
  *   1. Start MySQL in XAMPP Control Panel
  *   2. php scripts/import-sql-to-mongo.php "C:/Users/User/Downloads/ae_blog_db.sql"
+ *      (filename is legacy; script now imports only to MySQL)
  */
 
 declare(strict_types=1);
@@ -19,14 +20,12 @@ if (!is_file($sqlFile)) {
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 
-use MongoDB\BSON\UTCDateTime;
-
 $mysqlHost = getenv('MYSQL_HOST') ?: '127.0.0.1';
 $mysqlUser = getenv('MYSQL_USER') ?: 'root';
 $mysqlPass = getenv('MYSQL_PASS') ?: '';
 $mysqlDb = 'ae_blog_db';
 
-echo "=== MySQL → MongoDB import ===\n";
+echo "=== Import ae_blog_db.sql into MySQL ===\n";
 
 // Connect MySQL
 $mysqli = @new mysqli($mysqlHost, $mysqlUser, $mysqlPass);
@@ -73,74 +72,7 @@ if (is_file($mysqlBin)) {
 }
 
 echo "SQL imported to MySQL.\n";
-
-$db = db();
-$tables = ['categories', 'body_images', 'posts', 'users'];
-
-foreach ($tables as $table) {
-    $col = $db->selectCollection($table);
-    $col->deleteMany([]);
-    echo "Importing collection: {$table}...\n";
-
-    $res = $mysqli->query("SELECT * FROM `{$table}`");
-    if (!$res) {
-        echo "  Skip (table missing or error): {$mysqli->error}\n";
-        continue;
-    }
-
-    $batch = [];
-    $count = 0;
-    while ($row = $res->fetch_assoc()) {
-        $doc = [];
-        foreach ($row as $key => $value) {
-            if ($value === null) {
-                $doc[$key] = null;
-                continue;
-            }
-            // users: only email + password (as requested)
-            if ($table === 'users') {
-                if ($key === 'email' || $key === 'password') {
-                    if ($key === 'password' && !str_starts_with((string) $value, '$2')) {
-                        $doc[$key] = password_hash((string) $value, PASSWORD_DEFAULT);
-                    } else {
-                        $doc[$key] = $value;
-                    }
-                }
-                continue;
-            }
-            if (in_array($key, ['created_at', 'createdDate', 'otp_expiry'], true) && $value !== '') {
-                $doc[$key] = new UTCDateTime(strtotime((string) $value) * 1000);
-            } elseif (in_array($key, ['id', 'category_id'], true)) {
-                $doc[$key] = (int) $value;
-            } else {
-                $doc[$key] = $value;
-            }
-        }
-        if ($table === 'users' && empty($doc)) {
-            continue;
-        }
-        $batch[] = $doc;
-        if (count($batch) >= 50) {
-            $col->insertMany($batch);
-            $count += count($batch);
-            $batch = [];
-        }
-    }
-    if ($batch) {
-        $col->insertMany($batch);
-        $count += count($batch);
-    }
-    echo "  → {$count} documents\n";
-}
-
 $mysqli->close();
 
-echo "\nDone! Collections in MongoDB database \"" . MONGO_DB . "\":\n";
-foreach ($db->listCollections() as $c) {
-    $name = $c->getName();
-    $n = $db->selectCollection($name)->countDocuments();
-    echo "  - {$name}: {$n}\n";
-}
-
-echo "\nOpen: http://localhost/sisgainae/blogs/\n";
-echo "Admin login uses users.email + users.password from your SQL (password was re-hashed for PHP).\n";
+echo "\nDone! MySQL database imported: {$mysqlDb}\n";
+echo "Open: http://localhost/sisgainae/blogs/\n";

@@ -13,6 +13,7 @@ $map = [
     'posts' => 'blog-posts.php',
     'bodyimage' => 'body-images.php',
     'add-categroies' => 'categories.php',
+    'authors' => 'authors.php',
 ];
 
 if (isset($map[$route])) {

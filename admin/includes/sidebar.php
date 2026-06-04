@@ -16,6 +16,7 @@ require_once __DIR__ . '/../../includes/admin-assets.php';
 <a href="<?= e(BASE_PATH) ?>/admin/posts"><i class="bi bi-plus-lg"></i> Add Blogs</a>
 <a href="<?= e(BASE_PATH) ?>/admin/bodyimage" target="_blank"><i class="bi bi-images"></i> Body Images</a>
 <a href="<?= e(BASE_PATH) ?>/admin/add-categroies" target="_blank"><i class="bi bi-folder2-open"></i> Add Categories</a>
+<a href="<?= e(BASE_PATH) ?>/admin/authors"><i class="bi bi-person-badge"></i> Authors</a>
 <a href="#" id="admin-logout-link"><i class="bi bi-box-arrow-right"></i> Log Out</a>
 </div>
 </aside>

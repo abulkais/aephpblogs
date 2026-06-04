@@ -1,6 +1,7 @@
 RewriteEngine On
-# Change this if the app is not under /sisgainae/blogs/ (e.g. production: /blogs/)
-RewriteBase /aeblogs/
+# Must match URL path to this folder (local: /sisgainae/blogs/ | production: /blogs/)
+# RewriteBase /sisgainae/blogs/
+# RewriteBase /blogs/
 
 # Allow existing files and directories
 RewriteCond %{REQUEST_FILENAME} -f [OR]
@@ -13,8 +14,10 @@ RewriteRule ^api/?(.*)$ api/index.php [L,QSA]
 # Sitemap
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
-# Admin
+# Admin (login + dashboard routes)
 RewriteRule ^blogs-admin/?$ admin/login.php [L,QSA]
+RewriteRule ^blogs-admin/login/?$ admin/login.php [L,QSA]
+RewriteRule ^blogs-admin/(.*)$ admin/index.php?route=$1 [L,QSA]
 RewriteRule ^admin/?$ admin/index.php [L]
 RewriteRule ^admin/(.*)$ admin/index.php?route=$1 [L,QSA]
 
@@ -23,6 +26,8 @@ RewriteRule ^blogs/([^/]+)/?$ $1 [R=301,L]
 
 # Public routes (no double /blogs/blogs/)
 RewriteRule ^category/([^/]+)/?$ pages/category.php?slug=$1 [L,QSA]
+RewriteRule ^author/?$ pages/author.php [L,QSA]
+RewriteRule ^author/([^/]+)/?$ pages/author.php?slug=$1 [L,QSA]
 RewriteRule ^blogs/?$ pages/blog-list.php [L,QSA]
 RewriteRule ^([^/]+)/?$ pages/blog-single.php?slug=$1 [L,QSA]
 RewriteRule ^$ pages/blog-list.php [L]

@@ -4,6 +4,10 @@ $categories = [];
 foreach (db()->selectCollection(COL_CATEGORIES)->find([]) as $c) {
     $categories[] = map_category_document((array) $c);
 }
+$authors = [];
+foreach (db()->selectCollection(COL_AUTHORS)->find([], ['sort' => ['name' => 1]]) as $a) {
+    $authors[] = map_author_document((array) $a);
+}
 $apiBase = BASE_PATH . '/api';
 ?>
 <!DOCTYPE html>
@@ -15,6 +19,7 @@ $apiBase = BASE_PATH . '/api';
     <title>Add Blog | Admin</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="<?= e(BASE_PATH) ?>/css/PublicBlog.css" />
+    <link rel="stylesheet" href="<?= e(BASE_PATH) ?>/css/authors.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jodit/3.24.9/jodit.min.css" />
 </head>
 
@@ -39,21 +44,17 @@ $apiBase = BASE_PATH . '/api';
                         </select>
                     </div>
                 </div>
-                <div class="col-lg-4">
-                    <div class="form-group">
-
-                        <div class="form-group"><label>Author Name</label><input class="form-control" name="authorName" required /></div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4">
-                    <div class="form-group">
-                        <div class="form-group"><label>Author Image (webp)</label><input class="form-control" type="file" name="authorImg" accept="image/webp" required /></div>
-                    </div>
+                <div class="col-lg-12">
+                    <?php $post = null; require __DIR__ . '/includes/author-post-fields.php'; ?>
                 </div>
             </div>
-                <div class="form-group"><label>Content</label><textarea id="editor" name="content"></textarea></div>
-                <button class="btn btn-success" type="submit">Add Post</button>
+            <div class="form-group">
+                <label>FAQs (optional)</label>
+                <div id="faq-list"></div>
+                <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="add-faq-btn">+ Add FAQ</button>
+            </div>
+            <div class="form-group"><label>Content</label><textarea id="editor" name="content"></textarea></div>
+            <button class="btn btn-success" type="submit">Add Post</button>
         </form>
     </div>
     </div>
@@ -61,10 +62,13 @@ $apiBase = BASE_PATH . '/api';
     </div>
     <script>
         window.API_BASE = <?= json_encode($apiBase) ?>;
+        window.AUTHORS_LIST = <?= json_encode($authors, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+        window.SITE_URL = <?= json_encode(BASE_URL) ?>;
     </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jodit/3.24.9/jodit.min.js"></script>
     <script>window.BASE_PATH = <?= json_encode(BASE_PATH) ?>;</script>
 <script src="<?= e(BASE_PATH) ?>/js/admin-common.js"></script>
+<script src="<?= e(BASE_PATH) ?>/js/admin-author-fields.js"></script>
 <script src="<?= e(BASE_PATH) ?>/js/admin-blog-posts.js"></script>
 </body>
 

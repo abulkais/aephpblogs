@@ -168,7 +168,7 @@
       <a href="https://wa.me/971568485757?text=Hi, I want to know more about your services." target="blank" aria-label="Contact us on WhatsApp" class="btn-whatsapp-pulse2">
           <img loading="lazy" src="https://sisgain.com/assets/images/WhatsApp.svg.webp" alt="whatsapp icon">
       </a>
-      <button data-toggle="modal" data-target="#form_modal" class="btn-primary">Get a Quote</button>
+      <button type="button" id="navbar-get-quote-btn" data-toggle="modal" data-target="#form_modal" class="btn-primary" onclick="openFormModal(event)">Get a Quote</button>
   </div>
   <button class="hamburger" id="ham" onclick="toggleMob()"><span></span><span></span><span></span></button>
 </nav>
@@ -1047,5 +1047,35 @@ INDUSTRIES MEGA DROPDOWN (full-width)
           }, 200);
 
       });
+  });
+
+  // Reliable modal opener for all quote/service triggers after hard refresh.
+  function openFormModal(e) {
+      if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+      }
+      var modal = document.getElementById('form_modal');
+      if (!modal) return false;
+
+      // Close open menus so they don't block click/backdrop.
+      var mobMenu = document.getElementById('mobMenu');
+      var ham = document.getElementById('ham');
+      if (mobMenu) mobMenu.classList.remove('open');
+      if (ham) ham.classList.remove('open');
+      document.body.classList.remove('menu-open');
+
+      if (window.jQuery && typeof window.jQuery.fn.modal === 'function') {
+          window.jQuery('#form_modal').modal('show');
+      } else {
+          modal.style.display = 'block';
+          document.body.classList.add('modal-open');
+      }
+      return false;
+  }
+
+  // Ensure every data-target modal trigger uses the same reliable open flow.
+  document.querySelectorAll('[data-target="#form_modal"]').forEach(function (el) {
+      el.addEventListener('click', openFormModal, true);
   });
 </script>

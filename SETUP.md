@@ -1,6 +1,6 @@
-# SISGAIN Blog – Core PHP + MongoDB
+# SISGAIN Blog – Core PHP + MySQL
 
-## Database structure (MongoDB Atlas – database: `aeblogs`)
+## Database structure (MySQL – database: `ae_blog_db`)
 
 ### `users` (only 2 fields)
 ```json
@@ -47,11 +47,10 @@ Insert user in Atlas or run: `php scripts/seed-user.php admin@sisgain.ae YourPas
 | created_at | date |
 
 ## Requirements
-1. PHP 8.x with **ext-mongodb** enabled in `C:\xampp\php\php.ini`:
+1. PHP 8.x with **PDO MySQL** enabled in `C:\xampp\php\php.ini`:
    ```ini
-   extension=mongodb
+   extension=pdo_mysql
    ```
-   Download DLL from https://pecl.php.net/package/mongodb if missing.
 
 2. Composer dependencies (already in project):
    ```bash
@@ -76,8 +75,5 @@ Insert user in Atlas or run: `php scripts/seed-user.php admin@sisgain.ae YourPas
 | `/api/*` | JSON API |
 
 ## Default admin user
-Set directly in MongoDB Atlas `users` collection:
-- **email**: your login email  
-- **password**: bcrypt hash from PHP `password_hash('yourpassword', PASSWORD_DEFAULT)`
-
-You said you will set the default user in DB yourself — that is supported.
+Create in MySQL `users` table (or run):
+`php scripts/seed-user.php your@email.com yourpassword`

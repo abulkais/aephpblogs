@@ -8,7 +8,5 @@
             "email": "abulkaish827@gmail.com"
         }
     ],
-    "require": {
-        "mongodb/mongodb": "^2.3"
-    }
+    "require": {}
 }

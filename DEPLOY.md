@@ -1,4 +1,4 @@
-# Deploy blog (Core PHP + MongoDB) on shared hosting
+# Deploy blog (Core PHP + MySQL) on shared hosting
 
 ## What you upload
 
@@ -14,8 +14,8 @@ Do **not** upload: `.env.local`, `node_modules/`, `src/` (React – optional), `
 ## 1. Server requirements
 
 - **PHP 8.1+** (8.2 recommended)
-- **MongoDB PHP extension** (`mongodb`) – many shared hosts do not include it. Ask support to enable it, or use a host that supports MongoDB (e.g. some cPanel hosts with “MongoDB” or VPS).
-- **Composer** on server (SSH) or run `composer install --no-dev` locally and upload `vendor/`
+- **MySQL PDO** enabled (PDO + `pdo_mysql`)
+- **Composer** on server (optional now; keep `vendor/` if you already uploaded it)
 - **mod_rewrite** (Apache) enabled
 
 ## 2. `.htaccess` RewriteBase
@@ -41,14 +41,16 @@ Wrong `RewriteBase` causes 404 on pretty URLs like `/blogs/my-slug`.
 Create `.env` in the `blogs` folder (or set in cPanel → Environment / PHP-FPM):
 
 ```env
-MONGO_URI=mongodb+srv://USER:PASS@cluster.mongodb.net/?appName=YourApp
-MONGO_DB=aeblogs
+MYSQL_HOST=127.0.0.1
+MYSQL_USER=root
+MYSQL_PASS=
+MYSQL_DB=ae_blog_db
 SITE_PUBLIC_URL=https://sisgain.ae
 BLOG_PUBLIC_PATH=/blogs
 MEDIA_BASE_URL=https://blogbackend.sisgain.com
 ```
 
-- **MONGO_URI** / **MONGO_DB** – MongoDB Atlas (allow your server IP in Atlas Network Access).
+- **MYSQL_HOST** / **MYSQL_USER** / **MYSQL_PASS** / **MYSQL_DB** – your MySQL credentials.
 - **MEDIA_BASE_URL** – used when an image file is not on disk (legacy CDN). After you copy all `uploads/` and `authorImg/` to the server, images load from your domain instead.
 
 Load `.env` in `config/config.php` if not already (use `vlucas/phpdotenv` or parse manually).
@@ -66,10 +68,10 @@ Locally (XAMPP): `http://localhost/sisgainae/blogs/{slug}` — one `blogs` is th
 
 ## 5. Deploy steps (cPanel-style)
 
-1. Create MongoDB Atlas cluster + database `aeblogs`; import data or run `php scripts/import-sql-to-mongo.php`.
+1. Create MySQL database `ae_blog_db`; import data using `php scripts/import-sql-to-mongo.php` (MySQL import only now).
 2. Upload files to `public_html/blogs/`.
 3. SSH or Terminal: `cd public_html/blogs && composer install --no-dev`.
-4. Set `.env` with production Mongo URI and URLs.
+4. Set `.env` with production `MYSQL_*` credentials and URLs.
 5. Set folder permissions: `uploads/`, `authorImg/`, `uploadsBodyImages/` writable (755 or 775).
 6. Update `.htaccess` `RewriteBase` to `/blogs/`.
 7. In Atlas → Network Access → add hosting server IP (or `0.0.0.0/0` temporarily for testing).
@@ -82,17 +84,17 @@ Paths in DB look like `/uploads/...webp` and `/authorImg/...webp`.
 - Copy `uploads/`, `authorImg/`, `uploadsBodyImages/` from old server or use `MEDIA_BASE_URL=https://blogbackend.sisgain.com` until migrated.
 - Filenames with spaces are URL-encoded automatically.
 
-## 7. If MongoDB extension is missing
+## 7. If MySQL connection fails
 
-Shared hosting without `mongodb` cannot run this app as-is. Options:
+Common causes:
 
-- Switch to VPS / Cloudways / DigitalOcean with PHP + `mongodb` extension
-- Ask host to enable `php_mongodb`
-- Last resort: rewrite data layer to MySQL (not included in this project)
+- Wrong `MYSQL_HOST` / credentials
+- `pdo_mysql` not enabled in PHP
+- Database/table names mismatch (`ae_blog_db`, `posts`, `categories`, `users`, `body_images`)
 
 ## 8. Security checklist
 
 - Remove `display_errors` on production (already off when host is not localhost in `config/config.php`).
-- Strong admin password in Atlas `users` collection.
+- Strong admin password in MySQL `users` table.
 - Do not commit `.env` with real passwords.
 - Restrict Atlas IP whitelist to production server.
