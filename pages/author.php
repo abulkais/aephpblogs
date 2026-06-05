@@ -13,10 +13,127 @@ if ($slug === '') {
         $allAuthors[] = map_author_document((array) $doc);
     }
 
-    $pageTitle = 'Our Authors | SISGAIN Blogs';
-    $pageDescription = 'Meet the authors behind our technology and business insights.';
-    $canonical = app_authors_list_url();
+  $pageTitle = 'Author at SISGAIN | Digital Transformation & Technology Insights';
 
+$pageDescription = 'Meet the expert contributors at SISGAIN. Explore insights on AI, software, cloud computing, cybersecurity, app development, and digital transformation.';
+
+$canonical = 'https://sisgain.ae/blogs/author/';
+
+ob_start();
+?>
+
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+
+<link rel="canonical" href="<?= e($canonical) ?>" />
+
+<meta property="og:type" content="profile" />
+<meta property="og:title" content="Author at SISGAIN" />
+<meta property="og:description" content="Technology experts sharing insights on AI, software, cloud solutions, cybersecurity, and digital transformation." />
+<meta property="og:url" content="<?= e($canonical) ?>" />
+<meta property="og:site_name" content="SISGAIN" />
+<meta property="og:image" content="https://sisgain.ae/blogs/assets/images/authors-banner.webp" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="SISGAIN Authors and Technology Experts" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Author at SISGAIN" />
+<meta name="twitter:description" content="Explore expert technology insights from SISGAIN authors." />
+<meta name="twitter:image" content="https://sisgain.ae/blogs/assets/images/authors-banner.webp" />
+<meta name="twitter:image:alt" content="SISGAIN Authors and Technology Experts" />
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {
+      "@type":"ListItem",
+      "position":1,
+      "name":"Home",
+      "item":"https://sisgain.ae/"
+    },
+    {
+      "@type":"ListItem",
+      "position":2,
+      "name":"Home",
+      "item":"https://sisgain.ae/blogs/"
+    },
+    {
+      "@type":"ListItem",
+      "position":3,
+      "name":"Authors",
+      "item":"https://sisgain.ae/blogs/author/"
+    }
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "SISGAIN",
+  "image": "https://sisgain.ae/assets/images/main_logo.webp",
+  "@id": "https://sisgain.ae/#localbusiness",
+  "url": "https://sisgain.ae/",
+  "telephone": "+971 56-848-5757",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "DUQE FREEZONE Quarter Deck, Queen Elizabeth 2, Mina Rashid",
+    "addressLocality": "Dubai",
+    "postalCode": "554789",
+    "addressCountry": "AE"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 25.262759208470932,
+    "longitude": 55.28110446375672
+  },
+  "openingHoursSpecification": {
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "opens": "00:00",
+    "closes": "23:59"
+  } 
+}
+</script>
+ 
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "SISGAIN",
+  "alternateName": "SISGAIN Technologies",
+  "url": "https://sisgain.ae/",
+  "logo": "https://sisgain.ae/assets/images/main_logo.webp",
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "telephone": "+971 56-848-5757",
+    "contactType": "customer service",
+    "areaServed": ["AE"],
+    "availableLanguage": "en"
+  },
+  "sameAs": [
+    "https://www.facebook.com/SISGAIN/",
+    "https://twitter.com/spectrum1995",
+    "https://www.instagram.com/sisgainofficial",
+    "https://www.youtube.com/@SISGAIN",
+    "https://www.linkedin.com/company/sisgain/"
+  ]
+}
+</script>
+
+<?php
+$extraHead = ob_get_clean();
     require __DIR__ . '/../includes/header.php';
     require __DIR__ . '/../includes/navbar.php';
     $url = "authors";
@@ -123,7 +240,7 @@ $totalPosts = count($authorPosts);
 
 $pageTitle = trim((string) ($author['meta_title'] ?? '')) ?: ($author['name'] . ' | Author');
 $pageDescription = trim((string) ($author['meta_description'] ?? '')) ?: strip_html_tags($shortDesc ?: mb_substr($longDesc, 0, 160));
-$canonical = app_author_url($author['slug']);
+$canonical = 'https://sisgain.ae/blogs/author/' . $author['slug'] . '/';
 
 ob_start();
 require __DIR__ . '/../includes/seo-author.php';

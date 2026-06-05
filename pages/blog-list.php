@@ -4,8 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../config/database.php';
 
-$pageTitle = 'Latest Blog on Custom Web & Mobile Development | SISGAIN';
-$pageDescription = 'Stay ahead in digital transformation, web & mobile tech! Explore SISGAIN latest blog for insights, trends, and innovation. Read now!';
+$pageTitle = 'SISGAIN Blog | Technology, AI & Digital Insights';
 $canonical = SITE_PUBLIC_URL . BLOG_PUBLIC_PATH;
 
 $postsCol = db()->selectCollection(COL_POSTS);
@@ -18,13 +17,12 @@ $visibleCount = 4;
 $displayedPosts = array_slice($allPosts, 0, $visibleCount);
 
 $extraHead = '
-<meta name="title" content="SISGAIN Blog | Technology, AI & Digital Insights" >
 <meta name="description" content="Get actionable insights on AI, app development, IT Solutions, digital transformation, and business innovation.">
 <meta name="author" content="SISGAIN">
 <meta property="og:title" content="SISGAIN Blog | Technology, AI & Digital Insights">
 <meta property="og:type" content="blogs" >
 <meta property="og:description"  content="Get actionable insights on AI, app development, IT Solutions, digital transformation, and business innovation.">
-<meta property="og:url" content="' . e($canonical) . '/" >
+<meta property="og:url" content="' . e($canonical) . '/'.'/" >
 <meta property="og:image" content="https://sisgain.ae/blogs/sisgain-blogs.webp">';
 
 
@@ -32,17 +30,118 @@ $extraHead .= '
 <meta name="description" content="Get actionable insights on AI, app development, IT Solutions, digital transformation, and business innovation.">
 <meta name="robots" content="index,follow" >
 <meta name="theme-color" content="#ffffff" >
-
-<link rel="canonical" href="https://sisgain.ae/blogs/">
-
 <meta property="og:site_name" content="SISGAIN" >
 <meta property="og:image:alt" content="SISGAIN Blog">
-
 <meta name="twitter:card" content="summary_large_image" >
 <meta name="twitter:title" content="SISGAIN Blog | Technology, AI & Digital Insights" >
 <meta name="twitter:description"  content="Get actionable insights on AI, app development, IT Solutions, digital transformation, and business innovation." >
 <meta name="twitter:image" content="https://sisgain.ae/blogs/sisgain-blogs.webp" >
 <meta name="twitter:image:alt" content="SISGAIN Blog" >
+
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "SISGAIN",
+  "image": "https://sisgain.ae/assets/images/main_logo.webp",
+  "@id": "https://sisgain.ae/#localbusiness",
+  "url": "https://sisgain.ae/",
+  "telephone": "+971 56-848-5757",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "DUQE FREEZONE Quarter Deck, Queen Elizabeth 2, Mina Rashid",
+    "addressLocality": "Dubai",
+    "postalCode": "554789",
+    "addressCountry": "AE"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 25.262759208470932,
+    "longitude": 55.28110446375672
+  },
+  "openingHoursSpecification": {
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "opens": "00:00",
+    "closes": "23:59"
+  } 
+}
+</script>
+ 
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "SISGAIN",
+  "alternateName": "SISGAIN Technologies",
+  "url": "https://sisgain.ae/",
+  "logo": "https://sisgain.ae/assets/images/main_logo.webp",
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "telephone": "+971 56-848-5757",
+    "contactType": "customer service",
+    "areaServed": ["AE"],
+    "availableLanguage": "en"
+  },
+  "sameAs": [
+    "https://www.facebook.com/SISGAIN/",
+    "https://twitter.com/spectrum1995",
+    "https://www.instagram.com/sisgainofficial",
+    "https://www.youtube.com/@SISGAIN",
+    "https://www.linkedin.com/company/sisgain/"
+  ]
+}
+</script>
+
+
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@type": "Blog",
+"@id": "https://sisgain.ae/blogs/#blog",
+"name": "SISGAIN Blogs",
+"url": "https://sisgain.ae/blogs/",
+"description": "Latest insights on AI, software and app technologies, software development, cloud computing, cybersecurity, digital transformation, and enterprise solutions.",
+"publisher": {
+"@type": "Organization",
+"@id": "https://sisgain.ae/#organization",
+"name": "SISGAIN Technologies",
+"url": "https://sisgain.ae/"
+}
+}
+</script>
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@type": "BreadcrumbList",
+"@id": "https://sisgain.ae/blogs/#breadcrumb",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "Home",
+"item": "https://sisgain.ae/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "Blogs",
+"item": "https://sisgain.ae/blogs/"
+}
+]
+}
+</script>
+
 ';
 
 require __DIR__ . '/../includes/header.php';
